@@ -8,6 +8,7 @@ import {
   fetchRuns,
 } from "./api";
 import { EvidenceDrawer } from "./components/EvidenceDrawer";
+import { LandingPage } from "./components/LandingPage";
 import { NewResearch } from "./components/NewResearch";
 import { ReportView } from "./components/ReportView";
 import { RunProgress } from "./components/RunProgress";
@@ -33,6 +34,7 @@ function getInitialTheme(): ThemeMode {
 }
 
 export default function App() {
+  const [view, setView] = useState<"landing" | "workbench">("landing");
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [cases, setCases] = useState<CaseInfo[]>([]);
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -159,6 +161,21 @@ export default function App() {
     setTheme((prev) => (prev === "light" ? "dark" : "light"));
   };
 
+  if (view === "landing") {
+    return (
+      <LandingPage
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onEnterWorkbench={() => {
+          setView("workbench");
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }}
+        health={health}
+        cases={cases}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       <Sidebar
@@ -172,6 +189,15 @@ export default function App() {
       <div className="workspace-column">
         <header className="topbar">
           <div className="topbar-left">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={() => setView("landing")}
+              title="返回产品介绍首页"
+            >
+              ← 首页
+            </button>
+            <span className="topbar-sep">/</span>
             <span className="topbar-section">投研工作台</span>
             <span className="topbar-sep">/</span>
             <span className="topbar-crumb">
